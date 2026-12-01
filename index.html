@@ -88,6 +88,9 @@ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;color:var(--
   pointer-events:none;max-width:96vw;z-index:4;transition:opacity .3s}
 #help.hide{opacity:0}
 #help .g{white-space:nowrap}
+#help .k{white-space:nowrap}
+/* 좁은 화면: 긴 안내는 줄을 바꿔요 (키와 설명은 붙여서) */
+@media (max-width:640px){#help{width:96vw;padding:8px 10px}#help .g{white-space:normal;text-align:center;word-break:keep-all}}
 #help .l{color:var(--p1);font-weight:700}
 #help .p{color:var(--p2);font-weight:700}
 kbd{font-family:var(--body);font-weight:700;background:#fff;border:1px solid var(--line);border-bottom-width:3px;border-radius:5px;
@@ -220,6 +223,7 @@ kbd{font-family:var(--body);font-weight:700;background:#fff;border:1px solid var
 .qrcard small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
 .qr svg{width:100%;height:100%;display:block}
 .qrcard.off{display:none}
+.qrcard.inflow{position:static;flex:none;margin:14px auto 0}
 .qrbig{z-index:15}
 .qrbig .box{background:#fff;border:1px solid var(--line);border-top:6px solid var(--accent);border-radius:var(--radius);padding:22px 28px;text-align:center;max-width:94vw}
 .qrbig .qr{width:min(62vh,80vw);height:min(62vh,80vw);margin:8px auto 10px}
@@ -1412,7 +1416,8 @@ function toStart(){
 function helpHTML(mode){
   const common = (QUIZ_ON ? '<span class="g">퀴즈: <kbd>1</kbd>~<kbd>4</kbd> 또는 <kbd>O</kbd> <kbd>X</kbd> 로 답하기 · <kbd>Enter</kbd> 계속</span>' : '') +
     '<span class="g">꾹 누르면 더 깊이 · ' + TURN + '초 지나면 자동으로 집어요</span>' +
-    '<span class="g"><kbd>M</kbd> 소리 <kbd>Q</kbd> 화질 <kbd>R</kbd> 공 채우기 <kbd>H</kbd> 안내 <kbd>F</kbd> 전체화면 <kbd>ESC</kbd> 처음으로</span>';
+    '<span class="g">' + [['M', '소리'], ['Q', '화질'], ['R', '공 채우기'], ['H', '안내'], ['F', '전체화면'], ['ESC', '처음으로']]
+      .map(([k, t]) => `<span class="k"><kbd>${k}</kbd> ${t}</span>`).join(' ') + '</span>';
   if (mode === 'class') return '<span class="g"><kbd>←</kbd> <kbd>→</kbd> 이동 · <kbd>SPACE</kbd> 집기 · <kbd>N</kbd> 다음 사람(결석·건너뛰기)</span>' + common;
   if (mode === 'duo') return '<span class="g"><span class="l">파랑</span> <kbd>←</kbd> <kbd>→</kbd> 이동 · <kbd>SPACE</kbd> 집기</span>' +
     '<span class="g"><span class="p">주황</span> <kbd>A</kbd> <kbd>D</kbd> 이동 · <kbd>S</kbd> 집기</span>' + common;
@@ -1572,6 +1577,15 @@ async function initQR(){
   updateQR();
 }
 $('#qrcard').addEventListener('click', e => { e.currentTarget.blur(); openQR(); });
+// 좁은 화면에서는 QR 버튼이 시작 화면의 버튼을 가리지 않게 맨 아래에 이어 붙여요
+const narrowQR = matchMedia('(max-width:1239px)');
+function placeQR(){
+  const card = $('#qrcard');
+  card.classList.toggle('inflow', narrowQR.matches);
+  if (narrowQR.matches) $('#start').appendChild(card); else $('#qrbig').before(card);
+}
+narrowQR.addEventListener('change', placeQR);
+placeQR();
 $('#qrClose').addEventListener('click', closeQR);
 
 /* ---------------- 화면 버튼 (휴대폰·태블릿) ---------------- */
